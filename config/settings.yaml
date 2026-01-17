@@ -1,0 +1,39 @@
+vault:
+  path: /var/home/zorro/git/daily-notes
+  folders:
+    todos: todos
+    ereignisse: ereignisse
+    geschehnisse: geschehnisse
+    daily: taegliche-notizen
+    templates: vorlagen
+    archive: _archiv
+  exclude:
+    - uebersichten
+    - vorlagen
+    - .obsidian
+    - _archiv
+
+database:
+  # Uses DATABASE_URL from environment if not set here
+  host: localhost
+  port: 5432
+  database: vault_tools
+
+embedding:
+  model: BAAI/bge-m3
+  device: auto  # cpu | cuda | mps
+  batch_size: 32
+
+index:
+  chunk_threshold: 400  # Tokens for dual chunking strategy
+
+search:
+  default_limit: 10
+  min_score: 0.3
+  rerank_top_k: 50
+  dense_weight: 0.7
+  sparse_weight: 0.3
+
+morning:
+  days_lookback: 7
+  max_forgotten_todos: 3
