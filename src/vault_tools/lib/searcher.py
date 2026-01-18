@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 
     import numpy.typing as npt
 
+    from vault_tools.lib.config import Settings
     from vault_tools.lib.storage import Storage
 
 logger = get_logger(__name__)
@@ -169,6 +170,7 @@ class Searcher:
         *,
         dense_weight: float = 0.7,
         sparse_weight: float = 0.3,
+        settings: Settings | None = None,
     ) -> None:
         """Initialize searcher.
 
@@ -176,10 +178,12 @@ class Searcher:
             storage: Storage instance for database access
             dense_weight: Weight for dense (vector) scores in hybrid search
             sparse_weight: Weight for sparse (lexical) scores in hybrid search
+            settings: Optional settings for daemon-aware embedding
         """
         self._storage = storage
         self._dense_weight = dense_weight
         self._sparse_weight = sparse_weight
+        self._settings = settings
 
     def search(
         self,
@@ -206,8 +210,6 @@ class Searcher:
         Raises:
             SearchError: If search fails
         """
-        from vault_tools.lib.embeddings import embed_query
-
         if not query.strip():
             raise SearchError("Query cannot be empty")
 
@@ -220,8 +222,15 @@ class Searcher:
         )
 
         try:
-            # Generate query embedding
-            embedding_result = embed_query(query)
+            # Generate query embedding (use daemon if settings provided)
+            if self._settings is not None:
+                from vault_tools.lib.embeddings import embed_query_with_daemon
+
+                embedding_result = embed_query_with_daemon(query, self._settings)
+            else:
+                from vault_tools.lib.embeddings import embed_query
+
+                embedding_result = embed_query(query)
             query_embedding = embedding_result.dense[0]
             query_sparse = embedding_result.sparse[0] if embedding_result.sparse else {}
 
@@ -645,13 +654,17 @@ class Searcher:
         return to_rerank + rest
 
 
-def create_searcher(storage: Storage) -> Searcher:
+def create_searcher(
+    storage: Storage,
+    settings: Settings | None = None,
+) -> Searcher:
     """Create a Searcher instance.
 
     Args:
         storage: Storage instance
+        settings: Optional settings for daemon-aware embedding
 
     Returns:
         Configured Searcher instance
     """
-    return Searcher(storage)
+    return Searcher(storage, settings=settings)

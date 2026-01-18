@@ -268,7 +268,11 @@ def ensure_daemon(settings: Settings) -> DaemonClient | None:
                             client.close()
                             time.sleep(0.5)
                         else:
-                            return client
+                            # Ping consumed one connection, create fresh client
+                            client.close()
+                            return DaemonClient(
+                                socket_path, timeout=settings.daemon.request_timeout
+                            )
 
                     except DaemonConnectionError:
                         client.close()
@@ -295,7 +299,9 @@ def ensure_daemon(settings: Settings) -> DaemonClient | None:
 
                     if daemon_version == code_version:
                         logger.debug("daemon_connected", version=daemon_version[:12])
-                        return client
+                        # Ping consumed one connection, create fresh client
+                        client.close()
+                        return DaemonClient(socket_path, timeout=settings.daemon.request_timeout)
                     else:
                         raise DaemonVersionMismatchError(daemon_version, code_version)
 

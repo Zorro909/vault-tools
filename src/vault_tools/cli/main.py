@@ -113,7 +113,7 @@ def _get_storage_and_searcher() -> tuple[Storage, Searcher]:
     except StorageError as e:
         raise click.ClickException(f"Database error: {e}") from e
 
-    searcher = Searcher(storage)
+    searcher = Searcher(storage, settings=settings)
     return storage, searcher
 
 
