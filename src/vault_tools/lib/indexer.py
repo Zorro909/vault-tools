@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from vault_tools.lib.config import Settings
-from vault_tools.lib.embeddings import embed_texts
+from vault_tools.lib.embeddings import embed_texts_with_daemon
 from vault_tools.lib.exceptions import EmbeddingError
 from vault_tools.lib.logging import get_logger
 from vault_tools.lib.parser import parse_file
@@ -192,10 +192,10 @@ class Indexer:
         if chunks:
             chunk_texts = [c.content for c in chunks]
             try:
-                embeddings = embed_texts(
+                embeddings = embed_texts_with_daemon(
                     chunk_texts,
+                    self._settings,
                     batch_size=self._settings.embedding.batch_size,
-                    device=self._settings.embedding.device,
                 )
 
                 # Assign embeddings to chunks
@@ -338,10 +338,10 @@ class Indexer:
         if chunks:
             chunk_texts = [c.content for c in chunks]
             try:
-                embeddings = embed_texts(
+                embeddings = embed_texts_with_daemon(
                     chunk_texts,
+                    self._settings,
                     batch_size=self._settings.embedding.batch_size,
-                    device=self._settings.embedding.device,
                 )
 
                 for j, chunk in enumerate(chunks):

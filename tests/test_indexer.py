@@ -280,7 +280,7 @@ class TestIndexerExclusion:
 class TestIndexerBuildIndex:
     """Tests for build_index functionality."""
 
-    @patch("vault_tools.lib.indexer.embed_texts")
+    @patch("vault_tools.lib.indexer.embed_texts_with_daemon")
     @patch("vault_tools.lib.indexer.parse_file")
     def test_build_index_basic(
         self,
@@ -310,7 +310,7 @@ class TestIndexerBuildIndex:
         assert mock_storage.upsert_document_atomic.called
         assert stats.documents_total >= 0
 
-    @patch("vault_tools.lib.indexer.embed_texts")
+    @patch("vault_tools.lib.indexer.embed_texts_with_daemon")
     @patch("vault_tools.lib.indexer.parse_file")
     def test_build_index_with_folders(
         self,
@@ -337,7 +337,7 @@ class TestIndexerBuildIndex:
         # Should only scan todos folder
         assert stats.documents_total >= 0
 
-    @patch("vault_tools.lib.indexer.embed_texts")
+    @patch("vault_tools.lib.indexer.embed_texts_with_daemon")
     @patch("vault_tools.lib.indexer.parse_file")
     def test_build_index_incremental_skips_unchanged(
         self,
@@ -368,7 +368,7 @@ class TestIndexerBuildIndex:
         # Note: exact behavior depends on tolerance
         assert stats.documents_total >= 0
 
-    @patch("vault_tools.lib.indexer.embed_texts")
+    @patch("vault_tools.lib.indexer.embed_texts_with_daemon")
     @patch("vault_tools.lib.indexer.parse_file")
     def test_build_index_with_progress_callback(
         self,
@@ -399,7 +399,7 @@ class TestIndexerBuildIndex:
         # Progress callback should have been called
         assert len(progress_calls) >= 1
 
-    @patch("vault_tools.lib.indexer.embed_texts")
+    @patch("vault_tools.lib.indexer.embed_texts_with_daemon")
     @patch("vault_tools.lib.indexer.parse_file")
     def test_build_index_handles_errors_gracefully(
         self,
@@ -427,7 +427,7 @@ class TestIndexerBuildIndex:
 class TestIndexerDocument:
     """Tests for single document indexing."""
 
-    @patch("vault_tools.lib.indexer.embed_texts")
+    @patch("vault_tools.lib.indexer.embed_texts_with_daemon")
     @patch("vault_tools.lib.indexer.parse_file")
     def test_index_document(
         self,
@@ -456,7 +456,7 @@ class TestIndexerDocument:
         assert result.id == sample_document.id
         mock_storage.upsert_document_atomic.assert_called_once()
 
-    @patch("vault_tools.lib.indexer.embed_texts")
+    @patch("vault_tools.lib.indexer.embed_texts_with_daemon")
     @patch("vault_tools.lib.indexer.parse_file")
     def test_index_document_creates_chunks_with_embeddings(
         self,
@@ -530,7 +530,7 @@ class TestCreateIndexer:
 class TestIndexerWithFixtureVault:
     """Tests using the actual fixture vault."""
 
-    @patch("vault_tools.lib.indexer.embed_texts")
+    @patch("vault_tools.lib.indexer.embed_texts_with_daemon")
     def test_index_fixture_vault_todos(
         self,
         mock_embed: MagicMock,
