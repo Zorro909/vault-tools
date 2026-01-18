@@ -1,15 +1,71 @@
 """Pytest configuration and fixtures."""
 
 import shutil
+from collections.abc import Generator
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import pytest
+
+from vault_tools.lib.config import DaemonConfig, Settings
 
 
 @pytest.fixture
 def fixtures_path() -> Path:
     """Return the path to the fixtures directory."""
     return Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture
+def temp_socket_path(tmp_path: Path) -> Path:
+    """Return a temporary socket path."""
+    return tmp_path / "test_daemon.sock"
+
+
+@pytest.fixture
+def daemon_settings(tmp_path: Path) -> Settings:
+    """Return settings with daemon configured to temp directory."""
+    socket_path = tmp_path / "daemon.sock"
+
+    # Create a mock settings with daemon config
+    settings = MagicMock(spec=Settings)
+    settings.daemon = DaemonConfig(
+        enabled=True,
+        idle_timeout=60,
+        request_timeout=30,
+        startup_timeout=5,
+        socket_path=str(socket_path),
+        log_path=str(tmp_path / "daemon.log"),
+    )
+    settings.embedding = MagicMock()
+    settings.embedding.device = "cpu"
+
+    return settings
+
+
+@pytest.fixture
+def mock_embedding_model() -> Generator[MagicMock, None, None]:
+    """Mock the embedding model to avoid loading the real model in tests."""
+    import numpy as np
+
+    mock_model = MagicMock()
+
+    def mock_encode(
+        texts: list[str],
+        batch_size: int = 32,
+        show_progress_bar: bool = False,
+        convert_to_numpy: bool = True,
+        normalize_embeddings: bool = True,
+    ) -> list[list[float]]:
+        # Return mock embeddings
+        if isinstance(texts, str):
+            return np.zeros((1, 1024), dtype=np.float32)
+        return np.zeros((len(texts), 1024), dtype=np.float32)
+
+    mock_model.encode = mock_encode
+
+    with patch("vault_tools.lib.embeddings.load_model", return_value=mock_model):
+        yield mock_model
 
 
 @pytest.fixture

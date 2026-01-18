@@ -11,6 +11,7 @@ from rich.table import Table
 from rich.text import Text
 
 from vault_tools import __version__
+from vault_tools.cli.daemon import daemon
 from vault_tools.cli.index import index
 from vault_tools.cli.vault import (
     archive,
@@ -44,6 +45,7 @@ def cli(ctx: click.Context, verbose: bool) -> None:
 
 # Register subcommands
 cli.add_command(index)
+cli.add_command(daemon)
 cli.add_command(todo)
 cli.add_command(ereignis)
 cli.add_command(geschehnis)
@@ -325,20 +327,56 @@ def search(
 
 
 @cli.command()
-@click.option("--date", help="Date for the morning message (YYYY-MM-DD)")
-@click.option("--json", "json_output", is_flag=True, help="Output as JSON")
-@click.option("--sections", help="Comma-separated list of sections to include")
+@click.option(
+    "--date", "target_date", help="Date for the morning message (YYYY-MM-DD, today, tomorrow)"
+)
+@click.option(
+    "--json",
+    "json_output",
+    is_flag=True,
+    help="Output raw context as compact JSON (for AI assistants)",
+)
+@click.option("--sections", help="Comma-separated list of sections to include (rich mode only)")
 @click.option("--output", type=click.Path(), help="Write output to file")
 @click.pass_context
 def morning(
     ctx: click.Context,
-    date: str | None,
+    target_date: str | None,
     json_output: bool,
     sections: str | None,
     output: str | None,
 ) -> None:
-    """Generate the personalized morning message."""
-    click.echo("Morning not yet implemented (Phase 6)")
+    """Generate personalized morning message or gather context for AI.
+
+    Default (rich mode): Formatted markdown message with rotation schedule.
+    JSON mode (--json): Raw context data for AI assistant consumption.
+    """
+    from pathlib import Path
+
+    from vault_tools.lib.morning import (
+        gather_context,
+        generate_message,
+        render_morning_message,
+    )
+
+    try:
+        if json_output:
+            # JSON mode: raw context data, compact format
+            context = gather_context(target_date=target_date)
+            result = context.model_dump_json()  # No indent = compact
+        else:
+            # Rich mode: formatted markdown
+            section_list = [s.strip() for s in sections.split(",")] if sections else None
+            data = generate_message(target_date=target_date, sections=section_list)
+            result = render_morning_message(data)
+
+        if output:
+            Path(output).write_text(result, encoding="utf-8")
+            click.echo(f"Geschrieben nach: {output}")
+        else:
+            click.echo(result)
+    except Exception as e:
+        raise click.ClickException(f"Fehler bei Morgennachricht: {e}") from e
 
 
 if __name__ == "__main__":

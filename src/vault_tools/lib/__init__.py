@@ -1,6 +1,7 @@
 """Library modules for vault-tools."""
 
 from vault_tools.lib.config import (
+    DaemonConfig,
     DatabaseConfig,
     EmbeddingConfig,
     IndexConfig,
@@ -12,10 +13,28 @@ from vault_tools.lib.config import (
     load_config,
     reload_settings,
 )
+from vault_tools.lib.daemon import (
+    EmbeddingDaemon,
+    daemonize,
+    get_daemon_status,
+    get_log_path,
+    get_pid_path,
+    get_socket_path,
+    is_daemon_running,
+    stop_daemon,
+)
+from vault_tools.lib.daemon_client import (
+    DaemonClient,
+    embed_query_via_daemon,
+    embed_texts_via_daemon,
+    ensure_daemon,
+)
 from vault_tools.lib.embeddings import (
     compute_similarity,
     embed_query,
+    embed_query_with_daemon,
     embed_texts,
+    embed_texts_with_daemon,
     get_embedding_dim,
     get_model_info,
     load_model,
@@ -23,9 +42,13 @@ from vault_tools.lib.embeddings import (
 )
 from vault_tools.lib.exceptions import (
     ConfigError,
+    DaemonConnectionError,
+    DaemonError,
+    DaemonVersionMismatchError,
     DocumentNotFoundError,
     EmbeddingError,
     IndexError,
+    IndexingError,
     ParseError,
     SearchError,
     StorageError,
@@ -87,6 +110,11 @@ from vault_tools.lib.vault_ops import (
     slugify,
     update_frontmatter,
 )
+from vault_tools.lib.version_hash import (
+    clear_version_cache,
+    compute_code_hash,
+    get_code_version,
+)
 
 __all__ = [
     # Config
@@ -97,6 +125,7 @@ __all__ = [
     "IndexConfig",
     "SearchConfig",
     "MorningConfig",
+    "DaemonConfig",
     "load_config",
     "get_settings",
     "reload_settings",
@@ -109,7 +138,11 @@ __all__ = [
     "ConfigError",
     "DocumentNotFoundError",
     "IndexError",
+    "IndexingError",
     "SearchError",
+    "DaemonError",
+    "DaemonConnectionError",
+    "DaemonVersionMismatchError",
     # Logging
     "configure_logging",
     "get_logger",
@@ -131,10 +164,29 @@ __all__ = [
     "load_model",
     "unload_model",
     "embed_texts",
+    "embed_texts_with_daemon",
     "embed_query",
+    "embed_query_with_daemon",
     "compute_similarity",
     "get_embedding_dim",
     "get_model_info",
+    # Daemon
+    "EmbeddingDaemon",
+    "daemonize",
+    "get_socket_path",
+    "get_pid_path",
+    "get_log_path",
+    "is_daemon_running",
+    "stop_daemon",
+    "get_daemon_status",
+    "DaemonClient",
+    "ensure_daemon",
+    "embed_texts_via_daemon",
+    "embed_query_via_daemon",
+    # Version
+    "compute_code_hash",
+    "get_code_version",
+    "clear_version_cache",
     # Searcher
     "Searcher",
     "SearchFilters",

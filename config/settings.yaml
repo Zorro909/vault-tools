@@ -37,3 +37,11 @@ search:
 morning:
   days_lookback: 7
   max_forgotten_todos: 3
+
+daemon:
+  enabled: true
+  idle_timeout: 1800  # 30 minutes
+  request_timeout: 300  # 5 minutes
+  startup_timeout: 30
+  # socket_path: ~/.cache/vault-tools/daemon.sock  # Auto-generated
+  # log_path: ~/.cache/vault-tools/daemon.log  # Auto-generated

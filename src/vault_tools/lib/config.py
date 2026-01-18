@@ -137,8 +137,21 @@ class SearchConfig(BaseModel):
 class MorningConfig(BaseModel):
     """Configuration for morning message generation."""
 
-    days_lookback: Annotated[int, Field(ge=1, le=30)] = 7
+    days_lookback: Annotated[int, Field(ge=1, le=30)] = 1
     max_forgotten_todos: Annotated[int, Field(ge=1, le=10)] = 3
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class DaemonConfig(BaseModel):
+    """Configuration for the embedding daemon."""
+
+    enabled: bool = True
+    idle_timeout: Annotated[int, Field(ge=60, le=7200)] = 1800  # 30 minutes
+    request_timeout: Annotated[int, Field(ge=10, le=600)] = 300  # 5 minutes
+    startup_timeout: Annotated[int, Field(ge=5, le=120)] = 30
+    socket_path: str | None = None  # Auto-generated if None
+    log_path: str | None = None  # Auto-generated if None
 
     model_config = ConfigDict(extra="forbid")
 
@@ -152,6 +165,7 @@ class Settings(BaseModel):
     index: IndexConfig = Field(default_factory=IndexConfig)
     search: SearchConfig = Field(default_factory=SearchConfig)
     morning: MorningConfig = Field(default_factory=MorningConfig)
+    daemon: DaemonConfig = Field(default_factory=DaemonConfig)
 
     model_config = ConfigDict(extra="forbid")
 

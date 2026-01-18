@@ -55,13 +55,40 @@ class DocumentNotFoundError(VaultToolsError):
         super().__init__(f"Document not found: {path}")
 
 
-class IndexError(VaultToolsError):
+class IndexingError(VaultToolsError):
     """Error during indexing operations."""
 
     pass
+
+
+# Backwards compatibility alias (deprecated)
+IndexError = IndexingError
 
 
 class SearchError(VaultToolsError):
     """Error during search operations."""
 
     pass
+
+
+class DaemonError(VaultToolsError):
+    """Base error for embedding daemon operations."""
+
+    pass
+
+
+class DaemonConnectionError(DaemonError):
+    """Error connecting to the embedding daemon."""
+
+    pass
+
+
+class DaemonVersionMismatchError(DaemonError):
+    """Daemon version does not match current code version."""
+
+    def __init__(self, daemon_version: str, code_version: str) -> None:
+        self.daemon_version = daemon_version
+        self.code_version = code_version
+        super().__init__(
+            f"Daemon version mismatch: daemon={daemon_version[:12]}..., code={code_version[:12]}..."
+        )

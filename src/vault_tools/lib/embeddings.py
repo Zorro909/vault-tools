@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import time
 from typing import TYPE_CHECKING, Any
 
@@ -16,6 +17,7 @@ if TYPE_CHECKING:
     import numpy.typing as npt
     from sentence_transformers import SentenceTransformer
 
+    from vault_tools.lib.config import Settings
     from vault_tools.models.chunk import EmbeddingResult
 
 logger = get_logger(__name__)
@@ -345,3 +347,137 @@ def get_model_info() -> dict[str, Any]:
         "max_seq_length": MAX_SEQ_LENGTH,
         "loaded": _model is not None,
     }
+
+
+def _try_daemon_embed_texts(
+    settings: Settings,
+    texts: Sequence[str],
+    batch_size: int = 32,
+) -> EmbeddingResult | None:
+    """Try to embed texts via daemon.
+
+    Args:
+        settings: Application settings
+        texts: Texts to embed
+        batch_size: Batch size
+
+    Returns:
+        EmbeddingResult or None if daemon unavailable
+    """
+    if not settings.daemon.enabled:
+        return None
+
+    try:
+        from vault_tools.lib.daemon_client import embed_texts_via_daemon
+
+        return embed_texts_via_daemon(settings, list(texts), batch_size=batch_size)
+    except Exception as e:
+        logger.debug("daemon_embed_texts_unavailable", error=str(e))
+        return None
+
+
+def _try_daemon_embed_query(
+    settings: Settings,
+    query: str,
+) -> EmbeddingResult | None:
+    """Try to embed query via daemon.
+
+    Args:
+        settings: Application settings
+        query: Query text
+
+    Returns:
+        EmbeddingResult or None if daemon unavailable
+    """
+    if not settings.daemon.enabled:
+        return None
+
+    try:
+        from vault_tools.lib.daemon_client import embed_query_via_daemon
+
+        return embed_query_via_daemon(settings, query)
+    except Exception as e:
+        logger.debug("daemon_embed_query_unavailable", error=str(e))
+        return None
+
+
+def embed_texts_with_daemon(
+    texts: Sequence[str],
+    settings: Settings,
+    *,
+    batch_size: int = 32,
+    show_progress: bool = False,
+    progress_callback: Callable[[int, int], None] | None = None,
+) -> EmbeddingResult:
+    """Generate embeddings, using daemon if available.
+
+    Tries daemon first for faster response. Falls back to in-process
+    model loading if daemon is unavailable.
+
+    Args:
+        texts: Texts to embed
+        settings: Application settings
+        batch_size: Batch size for processing
+        show_progress: Show progress bar
+        progress_callback: Optional callback for progress
+
+    Returns:
+        EmbeddingResult with dense and sparse embeddings
+
+    Raises:
+        EmbeddingError: If embedding generation fails
+    """
+    # Try daemon first
+    result = _try_daemon_embed_texts(settings, texts, batch_size)
+    if result is not None:
+        logger.debug("embed_texts_via_daemon", count=len(texts))
+        if progress_callback:
+            progress_callback(len(texts), len(texts))
+        return result
+
+    # Fallback to in-process
+    if settings.daemon.enabled:
+        print(
+            "Warning: Daemon unavailable, falling back to in-process embedding",
+            file=sys.stderr,
+        )
+
+    return embed_texts(
+        texts,
+        batch_size=batch_size,
+        show_progress=show_progress,
+        progress_callback=progress_callback,
+        device=settings.embedding.device,
+    )
+
+
+def embed_query_with_daemon(
+    query: str,
+    settings: Settings,
+) -> EmbeddingResult:
+    """Generate query embedding, using daemon if available.
+
+    Args:
+        query: Query text
+        settings: Application settings
+
+    Returns:
+        EmbeddingResult with dense and sparse embeddings
+
+    Raises:
+        EmbeddingError: If embedding generation fails
+    """
+    # Try daemon first
+    result = _try_daemon_embed_query(settings, query)
+    if result is not None:
+        logger.debug("embed_query_via_daemon")
+        return result
+
+    # Fallback to in-process
+    if settings.daemon.enabled:
+        print(
+            "Warning: Daemon unavailable, falling back to in-process embedding",
+            file=sys.stderr,
+        )
+
+    return embed_query(query, device=settings.embedding.device)
