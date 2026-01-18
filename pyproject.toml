@@ -14,7 +14,7 @@ classifiers = [
     "Environment :: Console",
     "Intended Audience :: End Users/Desktop",
     "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.10",
     "Topic :: Text Processing :: Markup :: Markdown",
 ]
 
@@ -29,9 +29,11 @@ dependencies = [
     "python-slugify>=8.0",
 
     # Embeddings (using sentence-transformers to load BGE-M3, avoids heavy FlagEmbedding deps)
+    # torch/torchvision pulled from ROCm index (see [tool.uv.sources])
     "sentence-transformers>=3.0",
-    "torch>=2.0",
-    "numpy>=1.26",
+    "torch>=2.9.1",
+    "pytorch-triton-rocm ; sys_platform == 'linux'",
+    "numpy>=2",
 
     # Database
     "psycopg[binary]>=3.0",
@@ -95,7 +97,7 @@ module = [
 ignore_missing_imports = true
 
 [tool.ruff]
-target-version = "py314"
+target-version = "py310"
 line-length = 100
 src = ["src", "tests"]
 
@@ -123,3 +125,13 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 addopts = "-v --tb=short"
+
+[[tool.uv.index]]
+name = "pytorch-rocm"
+url = "https://download.pytorch.org/whl/rocm6.4"
+explicit = true
+
+[tool.uv.sources]
+torch = [ { index = "pytorch-rocm", marker = "sys_platform == 'linux'" } ]
+torchvision = [ { index = "pytorch-rocm", marker = "sys_platform == 'linux'" } ]
+pytorch-triton-rocm = { index = "pytorch-rocm", marker = "sys_platform == 'linux'" }

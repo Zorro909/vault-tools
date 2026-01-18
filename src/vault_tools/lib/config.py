@@ -6,6 +6,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any
+from urllib.parse import quote_plus
 
 import yaml
 from pydantic import (
@@ -38,7 +39,9 @@ class VaultConfig(BaseModel):
 
     path: Path
     folders: VaultFolders = Field(default_factory=VaultFolders)
-    exclude: list[str] = Field(default_factory=lambda: ["uebersichten", "vorlagen", ".obsidian", "_archiv"])
+    exclude: list[str] = Field(
+        default_factory=lambda: ["uebersichten", "vorlagen", ".obsidian", "_archiv"]
+    )
 
     model_config = ConfigDict(extra="forbid")
 
@@ -77,9 +80,9 @@ class DatabaseConfig(BaseModel):
         """Generate PostgreSQL connection string."""
         user_part = ""
         if self.user:
-            user_part = self.user
+            user_part = quote_plus(self.user)
             if self.password:
-                user_part += f":{self.password}"
+                user_part += f":{quote_plus(self.password)}"
             user_part += "@"
         return f"postgresql://{user_part}{self.host}:{self.port}/{self.database}"
 
@@ -127,9 +130,7 @@ class SearchConfig(BaseModel):
         """Validate that dense and sparse weights sum to 1.0."""
         total = self.dense_weight + self.sparse_weight
         if abs(total - 1.0) > 0.01:
-            raise ValueError(
-                f"dense_weight + sparse_weight must equal 1.0, got {total}"
-            )
+            raise ValueError(f"dense_weight + sparse_weight must equal 1.0, got {total}")
         return self
 
 
@@ -184,6 +185,7 @@ def _merge_env_into_config(config: dict[str, Any], env: EnvSettings) -> dict[str
         # Parse DATABASE_URL and override settings
         # Format: postgresql://user:pass@host:port/database
         import re
+
         match = re.match(
             r"postgresql://(?:([^:]+)(?::([^@]+))?@)?([^:]+):(\d+)/(.+)",
             env.database_url,
@@ -244,7 +246,9 @@ def load_config(
                 break
 
     if config_path is None or not config_path.exists():
-        raise ConfigError(f"Configuration file not found. Tried: {candidates if config_path is None else config_path}")
+        raise ConfigError(
+            f"Configuration file not found. Tried: {candidates if config_path is None else config_path}"
+        )
 
     # Load YAML config
     try:
@@ -262,24 +266,15 @@ def load_config(
     config_data = _merge_env_into_config(config_data, env_settings)
 
     # Handle vault path validation skip (for testing)
-    if not validate_vault:
-        # Temporarily make path optional by providing a fake path
-        if "vault" in config_data and "path" in config_data["vault"]:
-            vault_path = Path(config_data["vault"]["path"])
-            if not vault_path.exists():
-                # Create a temporary class without validation
-                class VaultConfigNoValidation(VaultConfig):
-                    @field_validator("path", mode="after")
-                    @classmethod
-                    def path_must_exist(cls, v: Path) -> Path:
-                        return v
-
-                # Temporarily replace
-                original_vault_config = VaultConfig
-                try:
-                    return Settings.model_validate(config_data)
-                except Exception:
-                    pass
+    if not validate_vault and "vault" in config_data and "path" in config_data["vault"]:
+        vault_path = Path(config_data["vault"]["path"])
+        if not vault_path.exists():
+            # Create a temporary class without validation - attempt to validate
+            # without path existence check
+            try:
+                return Settings.model_validate(config_data)
+            except Exception:
+                pass
 
     # Validate and return
     try:

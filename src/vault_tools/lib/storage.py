@@ -48,6 +48,7 @@ def _sanitize_connection_string(conn_str: str) -> str:
         return f"{match.group(1)}***{match.group(3)}"
     return conn_str[:30] + "..."
 
+
 # Path to migrations directory
 MIGRATIONS_DIR = Path(__file__).parent.parent.parent.parent / "sql" / "migrations"
 
@@ -78,7 +79,17 @@ class Storage:
             StorageError: If connection fails
         """
         if self._conn is not None and not self._conn.closed:
-            return self._conn
+            # Check if connection is in a usable state
+            # IDLE = ready, INTRANS = in transaction (ok), INERROR = aborted
+            from psycopg import pq
+
+            if self._conn.info.transaction_status == pq.TransactionStatus.INERROR:
+                # Connection is in aborted state, close and reconnect
+                logger.debug("connection_reset", reason="transaction_in_error_state")
+                self._conn.close()
+                self._conn = None
+            else:
+                return self._conn
 
         try:
             self._conn = psycopg.connect(
@@ -119,7 +130,7 @@ class Storage:
             return False
 
     @contextmanager
-    def transaction(self) -> Generator[psycopg.Connection[dict[str, Any]], None, None]:
+    def transaction(self) -> Generator[psycopg.Connection[dict[str, Any]]]:
         """Context manager for transactional operations.
 
         Automatically commits on success, rolls back on exception.
@@ -154,10 +165,9 @@ class Storage:
             raise StorageError(f"Migration file not found: {migration_file}")
 
         try:
-            with self.transaction() as conn:
-                with conn.cursor() as cur:
-                    sql = migration_file.read_text()
-                    cur.execute(sql)
+            with self.transaction() as conn, conn.cursor() as cur:
+                sql = migration_file.read_text()
+                cur.execute(sql)
             logger.info("schema_initialized", version=SCHEMA_VERSION)
         except psycopg.Error as e:
             raise StorageError(f"Schema initialization failed: {e}") from e
@@ -171,9 +181,7 @@ class Storage:
         try:
             conn = self.connect()
             with conn.cursor() as cur:
-                cur.execute(
-                    "SELECT MAX(version) FROM schema_version"
-                )
+                cur.execute("SELECT MAX(version) FROM schema_version")
                 result = cur.fetchone()
                 if result:
                     return result.get("max")
@@ -361,15 +369,14 @@ class Storage:
         Raises:
             StorageError: If operation fails
         """
-        with self.transaction() as conn:
-            with conn.cursor() as cur:
-                # Chunks are deleted via CASCADE
-                cur.execute(
-                    "DELETE FROM documents WHERE id = %s RETURNING id",
-                    (doc_id,),
-                )
-                result = cur.fetchone()
-                deleted = result is not None
+        with self.transaction() as conn, conn.cursor() as cur:
+            # Chunks are deleted via CASCADE
+            cur.execute(
+                "DELETE FROM documents WHERE id = %s RETURNING id",
+                (doc_id,),
+            )
+            result = cur.fetchone()
+            deleted = result is not None
 
         if deleted:
             logger.info("document_deleted", doc_id=doc_id)
@@ -586,9 +593,7 @@ class Storage:
             chunk_count = result["count"] if result else 0
 
             # Chunks with embeddings
-            cur.execute(
-                "SELECT COUNT(*) as count FROM chunks WHERE embedding IS NOT NULL"
-            )
+            cur.execute("SELECT COUNT(*) as count FROM chunks WHERE embedding IS NOT NULL")
             result = cur.fetchone()
             embedded_count = result["count"] if result else 0
 
@@ -611,10 +616,9 @@ class Storage:
         Raises:
             StorageError: If operation fails
         """
-        with self.transaction() as conn:
-            with conn.cursor() as cur:
-                cur.execute("DELETE FROM chunks")
-                cur.execute("DELETE FROM documents")
+        with self.transaction() as conn, conn.cursor() as cur:
+            cur.execute("DELETE FROM chunks")
+            cur.execute("DELETE FROM documents")
         logger.warning("storage_cleared")
 
 

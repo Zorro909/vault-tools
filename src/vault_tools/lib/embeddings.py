@@ -204,9 +204,7 @@ def embed_texts(
                     error=str(e),
                 )
 
-    raise EmbeddingError(
-        f"Embedding generation failed after {MAX_RETRIES} attempts: {last_error}"
-    )
+    raise EmbeddingError(f"Embedding generation failed after {MAX_RETRIES} attempts: {last_error}")
 
 
 def embed_query(
@@ -291,10 +289,7 @@ def _compute_sparse_embeddings(texts: Sequence[str]) -> list[dict[str, float]]:
 
         # Normalize by total tokens
         total = sum(counts.values())
-        if total > 0:
-            weights = {term: count / total for term, count in counts.items()}
-        else:
-            weights = {}
+        weights = {term: count / total for term, count in counts.items()} if total > 0 else {}
 
         # Filter to top terms (limit size of sparse vector)
         if len(weights) > MAX_SPARSE_TERMS:

@@ -10,12 +10,12 @@ from typing import Any
 import frontmatter
 from pydantic import ValidationError as PydanticValidationError
 
-from vault_tools.lib.exceptions import ParseError, ValidationError
+from vault_tools.lib.exceptions import ParseError
 from vault_tools.lib.logging import get_logger
 from vault_tools.models.document import Document, Section
 from vault_tools.models.frontmatter import (
-    BaseFrontmatter,
     FRONTMATTER_SCHEMAS,
+    BaseFrontmatter,
     validate_frontmatter,
 )
 
@@ -23,9 +23,7 @@ logger = get_logger(__name__)
 
 # Regex patterns
 WIKILINK_PATTERN = re.compile(r"\[\[([^\]|]+)(?:\|[^\]]+)?\]\]")
-DATAVIEW_BLOCK_PATTERN = re.compile(
-    r"```dataview\s*\n.*?\n```", re.DOTALL | re.IGNORECASE
-)
+DATAVIEW_BLOCK_PATTERN = re.compile(r"```dataview\s*\n.*?\n```", re.DOTALL | re.IGNORECASE)
 DATAVIEW_INLINE_PATTERN = re.compile(r"`=.*?`")
 HEADING_PATTERN = re.compile(r"^(#{1,6})\s+(.+)$", re.MULTILINE)
 
@@ -339,9 +337,7 @@ def extract_title(content: str, path: Path) -> str:
     return path.stem.replace("-", " ").title()
 
 
-def repair_frontmatter(
-    fm: dict[str, Any], doc_type: str
-) -> tuple[dict[str, Any], list[str]]:
+def repair_frontmatter(fm: dict[str, Any], doc_type: str) -> tuple[dict[str, Any], list[str]]:
     """
     Attempt to repair common frontmatter issues.
 
@@ -380,9 +376,7 @@ def repair_frontmatter(
         normalized = original_status.lower().strip()
         if normalized in status_map:
             repaired["status"] = status_map[normalized]
-            warnings.append(
-                f"Status normalized from '{original_status}' to '{repaired['status']}'"
-            )
+            warnings.append(f"Status normalized from '{original_status}' to '{repaired['status']}'")
 
     # Priority normalization (for todos)
     if "prioritaet" in repaired and isinstance(repaired["prioritaet"], str):

@@ -59,3 +59,9 @@ class IndexError(VaultToolsError):
     """Error during indexing operations."""
 
     pass
+
+
+class SearchError(VaultToolsError):
+    """Error during search operations."""
+
+    pass

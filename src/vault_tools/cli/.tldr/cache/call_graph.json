@@ -1,0 +1,278 @@
+{
+  "edges": [
+    {
+      "from_file": "vault.py",
+      "from_func": "todo_complete",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "main.py",
+      "from_func": "<module>",
+      "to_file": "main.py",
+      "to_func": "cli"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "ereignis_create",
+      "to_file": "vault.py",
+      "to_func": "_print_success"
+    },
+    {
+      "from_file": "main.py",
+      "from_func": "search",
+      "to_file": "main.py",
+      "to_func": "_parse_priority"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "ereignis_show",
+      "to_file": "vault.py",
+      "to_func": "_resolve_path"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "todo_complete",
+      "to_file": "vault.py",
+      "to_func": "_print_success"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "geschehnis_list",
+      "to_file": "vault.py",
+      "to_func": "_format_pagination_footer"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "archive",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "ereignis_list",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "index.py",
+      "from_func": "index_build",
+      "to_file": "index.py",
+      "to_func": "update_progress"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "archive",
+      "to_file": "vault.py",
+      "to_func": "_print_success"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "geschehnis_show",
+      "to_file": "vault.py",
+      "to_func": "_resolve_path"
+    },
+    {
+      "from_file": "index.py",
+      "from_func": "index_build",
+      "to_file": "index.py",
+      "to_func": "_print_build_summary"
+    },
+    {
+      "from_file": "index.py",
+      "from_func": "index_stats",
+      "to_file": "index.py",
+      "to_func": "_print_stats"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "geschehnis_list",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "index.py",
+      "from_func": "index_stats",
+      "to_file": "index.py",
+      "to_func": "_get_storage_and_indexer"
+    },
+    {
+      "from_file": "main.py",
+      "from_func": "search",
+      "to_file": "main.py",
+      "to_func": "_parse_status"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "todo_show",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "todo_list",
+      "to_file": "vault.py",
+      "to_func": "_output_json"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "todo_reopen",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "frontmatter_show",
+      "to_file": "vault.py",
+      "to_func": "_output_json"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "todo_create",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "main.py",
+      "from_func": "search",
+      "to_file": "main.py",
+      "to_func": "_get_storage_and_searcher"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "todo_reopen",
+      "to_file": "vault.py",
+      "to_func": "_print_success"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "todo_create",
+      "to_file": "vault.py",
+      "to_func": "_print_success"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "ereignis_show",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "frontmatter_set",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "todo_list",
+      "to_file": "vault.py",
+      "to_func": "_format_pagination_footer"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "ereignis_list",
+      "to_file": "vault.py",
+      "to_func": "_output_json"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "frontmatter_set",
+      "to_file": "vault.py",
+      "to_func": "_print_success"
+    },
+    {
+      "from_file": "main.py",
+      "from_func": "search",
+      "to_file": "main.py",
+      "to_func": "_print_search_results"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "geschehnis_list",
+      "to_file": "vault.py",
+      "to_func": "_output_json"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "geschehnis_show",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "frontmatter_get",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "daily",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "todo_show",
+      "to_file": "vault.py",
+      "to_func": "_resolve_path"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "frontmatter_show",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "geschehnis_create",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "todo_list",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "ereignis_create",
+      "to_file": "vault.py",
+      "to_func": "_print_error"
+    },
+    {
+      "from_file": "main.py",
+      "from_func": "search",
+      "to_file": "main.py",
+      "to_func": "_parse_date"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "ereignis_list",
+      "to_file": "vault.py",
+      "to_func": "_format_pagination_footer"
+    },
+    {
+      "from_file": "index.py",
+      "from_func": "index_clear",
+      "to_file": "index.py",
+      "to_func": "_get_storage_and_indexer"
+    },
+    {
+      "from_file": "index.py",
+      "from_func": "index_build",
+      "to_file": "index.py",
+      "to_func": "_get_storage_and_indexer"
+    },
+    {
+      "from_file": "vault.py",
+      "from_func": "geschehnis_create",
+      "to_file": "vault.py",
+      "to_func": "_print_success"
+    }
+  ],
+  "languages": [
+    "python"
+  ],
+  "timestamp": 1768763788.902327
+}
