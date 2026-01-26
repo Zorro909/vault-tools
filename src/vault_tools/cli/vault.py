@@ -248,13 +248,22 @@ def todo_list(
 
 @todo.command("complete")
 @click.argument("path")
-def todo_complete(path: str) -> None:
+@click.option(
+    "--date",
+    "erledigt_date",
+    help="Erledigungsdatum (YYYY-MM-DD, today, yesterday, -1d, etc.)",
+)
+def todo_complete(path: str, erledigt_date: str | None) -> None:
     """Markiert Todo als erledigt."""
     try:
-        complete_todo(path)
-        _print_success(f"Todo als erledigt markiert: {path}")
+        complete_todo(path, erledigt_date=erledigt_date)
+        date_info = f" (erledigt: {erledigt_date})" if erledigt_date else ""
+        _print_success(f"Todo als erledigt markiert: {path}{date_info}")
     except DocumentNotFoundError as e:
         _print_error(str(e))
+        raise SystemExit(1) from e
+    except ValueError as e:
+        _print_error(f"Ungueltiges Datum: {e}")
         raise SystemExit(1) from e
     except Exception as e:
         _print_error(f"Todo konnte nicht abgeschlossen werden: {e}")

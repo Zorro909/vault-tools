@@ -187,7 +187,7 @@ class TestMorningConfig:
     def test_default_morning_config(self) -> None:
         """Test default morning configuration."""
         config = MorningConfig()
-        assert config.days_lookback == 7
+        assert config.days_lookback == 1
         assert config.max_forgotten_todos == 3
 
     def test_validation(self) -> None:

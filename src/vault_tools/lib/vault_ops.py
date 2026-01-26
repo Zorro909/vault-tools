@@ -517,6 +517,7 @@ def get_or_create_daily_note(
 
 def complete_todo(
     path: str | Path,
+    erledigt_date: date | str | None = None,
     sync_index: bool = True,
     settings: Settings | None = None,
 ) -> None:
@@ -526,6 +527,7 @@ def complete_todo(
 
     Args:
         path: Path to todo file (relative to vault)
+        erledigt_date: Completion date (default: today). Accepts date, ISO string, or relative date.
         sync_index: Whether to update search index
         settings: Optional settings
     """
@@ -537,16 +539,24 @@ def complete_todo(
     if not file_path.exists():
         raise DocumentNotFoundError(f"Datei nicht gefunden: {path}")
 
+    # Parse completion date
+    if erledigt_date is None:
+        completion_date = date.today()
+    elif isinstance(erledigt_date, str):
+        completion_date = parse_relative_date(erledigt_date)
+    else:
+        completion_date = erledigt_date
+
     # Load and update frontmatter
     post = frontmatter.load(file_path)
     post["status"] = "erledigt"
-    post["erledigt"] = date.today().strftime("%Y-%m-%d")
+    post["erledigt"] = completion_date.strftime("%Y-%m-%d")
 
     # Write back
     with open(file_path, "w", encoding="utf-8") as f:
         f.write(frontmatter.dumps(post))
 
-    logger.info("Todo als erledigt markiert", path=str(path))
+    logger.info("Todo als erledigt markiert", path=str(path), erledigt=str(completion_date))
 
     if sync_index:
         _try_sync_index(file_path)

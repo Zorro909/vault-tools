@@ -424,6 +424,21 @@ class TestFrontmatterModels:
         )
         assert fm.uhrzeit == time(14, 30)
 
+    def test_ereignis_frontmatter_empty_time(self) -> None:
+        """Test that empty uhrzeit is valid and results in None."""
+        fm = EreignisFrontmatter(
+            datum="2026-01-20",  # type: ignore
+            uhrzeit="",  # type: ignore
+        )
+        assert fm.uhrzeit is None
+
+    def test_ereignis_frontmatter_no_time(self) -> None:
+        """Test that missing uhrzeit is valid."""
+        fm = EreignisFrontmatter(
+            datum="2026-01-20",  # type: ignore
+        )
+        assert fm.uhrzeit is None
+
     def test_daily_note_gewohnheiten(self) -> None:
         """Test DailyNoteFrontmatter with gewohnheiten."""
         fm = DailyNoteFrontmatter(

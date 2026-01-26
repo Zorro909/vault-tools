@@ -234,17 +234,22 @@ def _parse_date_string(value: str) -> date:
     return dt.fromisoformat(value).date()
 
 
-def _parse_time_string(value: str) -> time:
+def _parse_time_string(value: str) -> time | None:
     """
     Parse a time string in various formats.
 
     Supported formats:
     - HH:MM
     - HH:MM:SS
+    - Empty string (returns None)
     """
     import re
 
     value = value.strip()
+
+    # Empty string is valid (no time specified)
+    if not value:
+        return None
 
     # HH:MM format
     if match := re.match(r"^(\d{1,2}):(\d{2})$", value):
