@@ -1,0 +1,15 @@
+# Morgennachricht
+
+{% for section in data.sections %}
+{% if section.name == "greeting" %}
+{{ section.content }}
+
+{% elif section.has_data %}
+## {{ section.title }}
+
+{{ section.content }}
+
+{% endif %}
+{% endfor %}
+---
+*Generiert am {{ format_date_german(data.date) }}*
